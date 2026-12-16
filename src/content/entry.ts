@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { choices } from "../domain/downloads";
 import { type VideoMetadata, videoId } from "../domain/video";
-import { t } from "../i18n/messages";
+import { t, uiLanguage } from "../i18n/messages";
 import { preferences } from "../infrastructure/browser/settings";
 import { inspect } from "../infrastructure/youtube/player";
 import { decode, send } from "../messaging/runtime";
@@ -29,7 +29,7 @@ function mount() {
   button.setAttribute("aria-expanded", "false");
   const title = t("download");
   button.title = t("downloadVideo");
-  host.lang = browser.i18n.getUILanguage();
+  host.lang = uiLanguage();
   button.setAttribute("aria-label", title);
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   icon.setAttribute("viewBox", "0 0 24 24");
