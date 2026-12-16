@@ -24,7 +24,12 @@ const raw = identity.extend({
 const response = z.object({
   playabilityStatus: z.object({ status: z.string() }).optional(),
   videoDetails: z
-    .object({ videoId: z.string(), title: z.string(), lengthSeconds: z.coerce.number().default(0) })
+    .object({
+      videoId: z.string(),
+      title: z.string(),
+      author: z.string().optional(),
+      lengthSeconds: z.coerce.number().default(0),
+    })
     .optional(),
   streamingData: z
     .object({
@@ -159,6 +164,7 @@ export async function inspect(
       movie: {
         id,
         title: data.videoDetails?.title ?? id,
+        channel: data.videoDetails?.author,
         duration: data.videoDetails?.lengthSeconds ?? 0,
         formats,
         transport,

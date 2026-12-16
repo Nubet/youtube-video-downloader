@@ -155,7 +155,7 @@ function mount() {
       body.replaceChildren(
         downloadControls(movie, settings, async (key) => {
           if (current !== movie.id) throw Error("Zmieniono film");
-          await begin(movie, key, settings.askSave);
+          await begin(movie, key, settings);
           close();
         }),
       );
@@ -190,7 +190,7 @@ function mount() {
     if (pick)
       return analyze().then((movie) => {
         if (movie.id !== pick.id) throw Error("Zmieniono film");
-        return begin(movie, pick.choice, false);
+        return begin(movie, pick.choice, settings, false);
       });
   };
   browser.runtime.onMessage.addListener(listener);

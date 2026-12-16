@@ -34,9 +34,10 @@ export function registry(session: (tab: number, id: VideoId) => Session | undefi
   browser.tabs.onRemoved.addListener((tab) => {
     for (const [key, entry] of entries) if (entry.job.tabId === tab && entry.finish) cancel(key);
   });
-  function start(request: DownloadRequest, movie: VideoMetadata, tab: number) {
+  async function start(request: DownloadRequest, movie: VideoMetadata, tab: number) {
     const key = crypto.randomUUID();
-    const { job, plan } = prepare(request, movie, tab, key);
+    const initial = await preferences();
+    const { job, plan, directory } = prepare(request, movie, tab, key, initial);
     const entry: Entry = { job, controller: new AbortController() };
     entries.set(key, entry);
     const { signal } = entry.controller;
@@ -45,7 +46,7 @@ export function registry(session: (tab: number, id: VideoId) => Session | undefi
       20000,
     );
     async function run() {
-      const settings = await preferences();
+      const settings = { ...initial, dlFolder: directory };
 
       const reservation =
         settings.askSave && !request.picker && plan.kind !== "direct"

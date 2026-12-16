@@ -32,6 +32,7 @@ export type MediaFormat = z.infer<typeof format>;
 export const metadata = z.object({
   id,
   title: z.string(),
+  channel: z.string().optional(),
   duration: z.number().nonnegative(),
   formats: z.array(format),
   transport: z.enum(["url", "hls", "sabr"]),

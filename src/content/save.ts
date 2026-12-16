@@ -1,5 +1,6 @@
+import { planDestination } from "../domain/destination";
 import { choices, terminal } from "../domain/downloads";
-import { filename } from "../domain/files";
+import type { ExtensionSettings } from "../domain/settings";
 import type { VideoMetadata } from "../domain/video";
 import { send } from "../messaging/runtime";
 
@@ -33,14 +34,19 @@ async function copy(jobId: string, handle: FileSystemFileHandle) {
     await send("written", { jobId, error: String(error) });
   }
 }
-export async function begin(movie: VideoMetadata, choice: string, ask: boolean) {
+export async function begin(
+  movie: VideoMetadata,
+  choice: string,
+  settings: ExtensionSettings,
+  ask = settings.askSave,
+) {
   const page: PickerWindow = window;
   const selected = choices(movie).get(choice);
   if (!selected) throw Error("Brak formatu");
   const handle =
     ask && selected.plan.kind !== "direct" && page.showSaveFilePicker
       ? await page.showSaveFilePicker({
-          suggestedName: `${filename(movie.title, movie.id)}.${selected.plan.output}`,
+          suggestedName: planDestination(movie, selected.plan, settings).name,
         })
       : undefined;
   const job = await send("start", { id: movie.id, movie, choice, picker: Boolean(handle) });
