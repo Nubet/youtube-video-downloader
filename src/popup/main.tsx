@@ -1,51 +1,77 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { choices } from "../domain/downloads";
-import type { VideoMetadata } from "../domain/video";
 import { send } from "../messaging/runtime";
+import { Preferences } from "../options/Preferences";
 import { ProgressApp } from "../progress/ProgressApp";
-import "../ui/style.css";
+import { downloadControls } from "../ui/download-controls";
+import { installTheme } from "../ui/theme";
+import PopupHeader, { type PopupView } from "./PopupHeader";
+import { getSnapshot, reload, subscribe } from "./store";
 
-function Popup({ movie, tab, error }: { movie?: VideoMetadata; tab?: number; error?: string }) {
-  const [problem, setProblem] = useState(error);
+installTheme();
+
+function PopupApp() {
+  const [view, setView] = useState<PopupView>("video");
+  const current = useSyncExternalStore(subscribe, getSnapshot);
   return (
-    <>
-      <h1>{movie?.title ?? "YouTube Video Downloader"}</h1>
-      {problem && <p role="alert">{problem}</p>}
-      {movie && (
-        <section>
-          {[...choices(movie)].map(([key, item]) => (
-            <button
-              type="button"
-              key={key}
-              onClick={() =>
-                send("pick", { id: movie.id, choice: key, picker: false }, tab).catch((error) =>
-                  setProblem(String(error)),
-                )
-              }
-            >
-              {item.label}
+    <div className="popup">
+      <PopupHeader
+        view={view}
+        onViewChange={setView}
+        refreshing={current.status === "loading"}
+        onRefresh={() => void reload()}
+      />
+      <div hidden={view !== "video"} aria-busy={current.status === "loading"}>
+        {current.status === "ready" ? (
+          <>
+            <h2 className="video-title" title={current.movie.title}>
+              {current.movie.title}
+            </h2>
+            <div
+              key={current.movie.id}
+              ref={(node) => {
+                if (node && !node.childElementCount)
+                  node.append(
+                    downloadControls(current.movie, async (choice) => {
+                      await send(
+                        "pick",
+                        { id: current.movie.id, choice, picker: false },
+                        current.tab,
+                      );
+                      setView("queue");
+                    }),
+                  );
+              }}
+            />
+          </>
+        ) : current.status === "error" ? (
+          <div className="empty-state">
+            <p role="alert" className="error-message">
+              Nie udało się pobrać formatów. Odśwież kartę YouTube i spróbuj ponownie.
+            </p>
+            <button className="text-button" type="button" onClick={() => void reload()}>
+              Ponów
             </button>
-          ))}
-        </section>
-      )}
-      <ProgressApp />
-      <footer>
-        <button type="button" onClick={() => browser.runtime.openOptionsPage()}>
-          Ustawienia
-        </button>
-      </footer>
-    </>
+          </div>
+        ) : (
+          <p className="empty-state" role="status">
+            {current.status === "loading"
+              ? "Wczytywanie filmu…"
+              : "Otwórz film w YouTube, aby wybrać format."}
+          </p>
+        )}
+      </div>
+      <div id="download-queue" hidden={view !== "queue"}>
+        {view === "queue" && <ProgressApp showEmpty />}
+      </div>
+      <div id="preferences" hidden={view !== "settings"}>
+        {view === "settings" && <Preferences />}
+      </div>
+    </div>
   );
 }
-const root = createRoot(document.querySelector("main") ?? document.body);
-root.render(<Popup />);
-async function open() {
-  const [tab] = await browser.tabs.query({ currentWindow: true, active: true });
-  if (tab?.id === undefined) throw Error("Brak aktywnej karty");
-  const movie = await send("inspect", null, tab.id);
-  root.render(<Popup key={movie.id} movie={movie} tab={tab.id} />);
-}
-open().catch((error) =>
-  root.render(<Popup key="error" error={`Otwórz film YouTube. ${String(error)}`} />),
-);
+browser.tabs.onUpdated.addListener((_id, change, tab) => {
+  if (tab.active && change.url) void reload(false);
+});
+createRoot(document.querySelector("main") ?? document.body).render(<PopupApp />);
+void reload(false);
