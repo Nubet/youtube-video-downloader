@@ -143,9 +143,7 @@ function mount() {
     } else {
       const actions = shorts
         ? document.querySelector("ytd-reel-video-renderer[is-active] #actions")
-        : document.querySelector(
-            "ytd-watch-metadata #top-level-buttons-computed, ytd-watch-metadata #actions-inner",
-          );
+        : document.querySelector("ytd-watch-metadata #top-level-buttons-computed");
       const parent = actions ?? document.body;
       if (parent && host.parentElement !== parent) parent.append(host);
       host.toggleAttribute("floating", !actions);
