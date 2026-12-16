@@ -15,6 +15,7 @@ export function prepare(
   const job: DownloadJob = {
     jobId,
     tabId,
+    origin: request.origin ?? "page",
     filename: name,
     phase: "preparing",
     percent: 0,

@@ -8,13 +8,16 @@ import { getSnapshot, subscribe } from "./store";
 export function ProgressApp({
   showEmpty = false,
   autoHide = false,
+  pageOnly = false,
 }: {
   showEmpty?: boolean;
   autoHide?: boolean;
+  pageOnly?: boolean;
 }) {
   const [hidden, hide] = useState<string[]>([]);
   const jobs = useSyncExternalStore(subscribe, getSnapshot).filter(
     (job) =>
+      (!pageOnly || job.origin !== "popup") &&
       !hidden.includes(job.jobId) &&
       !(autoHide && job.completedAt && Date.now() - job.completedAt >= 5000),
   );

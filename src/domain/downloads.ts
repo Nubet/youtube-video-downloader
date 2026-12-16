@@ -31,7 +31,12 @@ export const plan = z.union([
     ),
 ]);
 export type DownloadPlan = z.infer<typeof plan>;
-export const request = z.object({ id, choice: z.string(), picker: z.boolean() });
+export const request = z.object({
+  id,
+  choice: z.string(),
+  picker: z.boolean(),
+  origin: z.enum(["page", "popup"]).optional(),
+});
 export type DownloadRequest = z.infer<typeof request>;
 export function choices(movie: VideoMetadata) {
   const result = new Map<string, { label: string; plan: DownloadPlan }>();
@@ -93,6 +98,7 @@ export type DownloadError = z.infer<typeof failure>;
 export const job = progress.extend({
   jobId: z.uuid(),
   tabId: z.int(),
+  origin: z.enum(["page", "popup"]).optional(),
   filename: z.string(),
   error: failure.optional(),
   downloadId: z.int().optional(),

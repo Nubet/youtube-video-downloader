@@ -73,7 +73,9 @@ function mount() {
     host.toggleAttribute("compact", settings.compact);
     host.toggleAttribute("split", quick);
     root.render(
-      settings.showProgress ? createElement(ProgressApp, { autoHide: settings.autoHide }) : null,
+      settings.showProgress
+        ? createElement(ProgressApp, { pageOnly: true, autoHide: settings.autoHide })
+        : null,
     );
   }
   function close() {
@@ -261,7 +263,7 @@ function mount() {
     if (pick)
       return analyze().then((movie) => {
         if (movie.id !== pick.id) throw Error("Zmieniono film");
-        return begin(movie, pick.choice, settings, false);
+        return begin(movie, pick.choice, settings, false, "popup");
       });
   };
   browser.runtime.onMessage.addListener(listener);

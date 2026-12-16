@@ -39,6 +39,7 @@ export async function begin(
   choice: string,
   settings: ExtensionSettings,
   ask = settings.askSave,
+  origin: "page" | "popup" = "page",
 ) {
   const page: PickerWindow = window;
   const selected = choices(movie).get(choice);
@@ -49,7 +50,7 @@ export async function begin(
           suggestedName: planDestination(movie, selected.plan, settings).name,
         })
       : undefined;
-  const job = await send("start", { id: movie.id, movie, choice, picker: Boolean(handle) });
+  const job = await send("start", { id: movie.id, movie, choice, origin, picker: Boolean(handle) });
   if (handle) void copy(job.jobId, handle).catch(console.warn);
   return job;
 }
