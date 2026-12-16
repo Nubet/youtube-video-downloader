@@ -145,5 +145,14 @@
   },
   "extensionDescription": {
     "message": "Pobieraj filmy z YouTube i konwertuj audio lokalnie."
+  },
+  "chooseFormat": {
+    "message": "Wybierz format i jakość"
+  },
+  "quickTip": {
+    "message": "Pobierz $1"
+  },
+  "best": {
+    "message": "Najlepsza dostępna"
   }
 }

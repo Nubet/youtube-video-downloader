@@ -145,5 +145,14 @@
   },
   "extensionDescription": {
     "message": "Download YouTube videos and convert audio locally."
+  },
+  "chooseFormat": {
+    "message": "Choose format and quality"
+  },
+  "quickTip": {
+    "message": "Download $1"
+  },
+  "best": {
+    "message": "Best available"
   }
 }

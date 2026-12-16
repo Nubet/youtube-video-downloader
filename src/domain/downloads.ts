@@ -96,6 +96,7 @@ export const job = progress.extend({
   filename: z.string(),
   error: failure.optional(),
   downloadId: z.int().optional(),
+  completedAt: z.number().optional(),
 });
 export type DownloadJob = z.infer<typeof job>;
 export function terminal(value: DownloadJob) {

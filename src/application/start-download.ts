@@ -28,6 +28,7 @@ export function transition(
 ) {
   if (job.jobId !== jobId || terminal(job)) return false;
   if (patch.phase === "completed" && job.phase !== "saving") return false;
+  if (patch.phase === "completed") job.completedAt = Date.now();
   Object.assign(job, patch);
   return true;
 }

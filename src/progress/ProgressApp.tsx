@@ -5,10 +5,18 @@ import { t } from "../i18n/messages";
 import { send } from "../messaging/runtime";
 import { getSnapshot, subscribe } from "./store";
 
-export function ProgressApp({ showEmpty = false } = {}) {
+export function ProgressApp({
+  showEmpty = false,
+  autoHide = false,
+}: {
+  showEmpty?: boolean;
+  autoHide?: boolean;
+}) {
   const [hidden, hide] = useState<string[]>([]);
   const jobs = useSyncExternalStore(subscribe, getSnapshot).filter(
-    (job) => !hidden.includes(job.jobId),
+    (job) =>
+      !hidden.includes(job.jobId) &&
+      !(autoHide && job.completedAt && Date.now() - job.completedAt >= 5000),
   );
   if (!jobs.length)
     return showEmpty ? (

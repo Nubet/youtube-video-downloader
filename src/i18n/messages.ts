@@ -11,7 +11,7 @@ export function setLanguage(value: ExtensionSettings["language"]) {
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   if (language === "auto") return browser.i18n.getMessage(key, substitutions);
   const catalog = language === "pl" ? polish : english;
-  return catalog[key].message.replace("$FORMAT$", () =>
+  return catalog[key].message.replace(/\$FORMAT\$|\$1/, () =>
     typeof substitutions === "string" ? substitutions : (substitutions?.[0] ?? ""),
   );
 }

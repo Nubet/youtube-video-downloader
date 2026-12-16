@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { choices } from "../domain/downloads";
+import { preference, preferredKey } from "../domain/selection";
 import { defaults } from "../domain/settings";
 import { type VideoMetadata, videoId } from "../domain/video";
 import { setLanguage, t, uiLanguage } from "../i18n/messages";
@@ -44,10 +45,40 @@ function mount() {
   menu.popover = "auto";
   menu.setAttribute("role", "dialog");
   menu.setAttribute("aria-label", title);
-  shadow.append(style, button, menu, panel);
+  const arrow = document.createElement("button");
+  arrow.hidden = true;
+  arrow.type = "button";
+  arrow.className = "more";
+  arrow.textContent = "▾";
+  arrow.setAttribute("aria-haspopup", "dialog");
+  shadow.append(style, button, arrow, menu, panel);
+  function expanded(value: boolean) {
+    (arrow.hidden ? button : arrow).setAttribute("aria-expanded", String(value));
+  }
+  function configure() {
+    const { format, quality, bitrate } = preference(settings);
+    const detail =
+      format === "mp3" ? bitrate + " kb/s" : quality === "best" ? t("best") : quality + "p";
+    const quick = settings.quick;
+    arrow.hidden = !quick;
+    arrow.title = t("chooseFormat");
+    arrow.setAttribute("aria-label", arrow.title);
+    button.title = quick
+      ? t("quickTip", format.toUpperCase() + " · " + detail)
+      : t("downloadVideo");
+    button.setAttribute("aria-label", quick ? button.title : title);
+    button.setAttribute("aria-haspopup", quick ? "false" : "dialog");
+    button.removeAttribute("aria-expanded");
+    expanded(menu.matches(":popover-open"));
+    host.toggleAttribute("compact", settings.compact);
+    host.toggleAttribute("split", quick);
+    root.render(
+      settings.showProgress ? createElement(ProgressApp, { autoHide: settings.autoHide }) : null,
+    );
+  }
   function close() {
     if (menu.matches(":popover-open")) menu.hidePopover();
-    button.setAttribute("aria-expanded", "false");
+    expanded(false);
   }
   function position() {
     if (!menu.matches(":popover-open")) return;
@@ -62,7 +93,7 @@ function mount() {
     menu.style.top = `${top}px`;
   }
   const root = createRoot(panel);
-  root.render(createElement(ProgressApp));
+
   let current = videoId(location.href),
     pending: Promise<VideoMetadata> | undefined,
     settings = defaults;
@@ -90,18 +121,31 @@ function mount() {
       return;
     }
     const shorts = location.pathname.startsWith("/shorts/");
-    const subscribe = shorts
-      ? null
-      : document.querySelector(
-          "ytd-watch-metadata #subscribe-button, ytd-watch-metadata ytd-subscribe-button-renderer, ytm-slim-owner-renderer ytm-subscribe-button-renderer",
-        );
+    const visible = settings.placement !== "hidden" && (!shorts || settings.shorts);
+    button.hidden = !visible;
+    arrow.hidden = !visible || !settings.quick;
+    if (!visible) {
+      if (menu.matches(":popover-open")) close();
+      host.setAttribute("detached", "");
+      if (document.body && host.parentElement !== document.body) document.body.append(host);
+      return;
+    }
+    host.removeAttribute("detached");
+    const subscribe =
+      shorts || settings.placement === "actions"
+        ? null
+        : document.querySelector(
+            "ytd-watch-metadata #subscribe-button, ytd-watch-metadata ytd-subscribe-button-renderer, ytm-slim-owner-renderer ytm-subscribe-button-renderer",
+          );
     if (subscribe?.parentElement) {
       if (subscribe.nextElementSibling !== host) subscribe.after(host);
       host.removeAttribute("floating");
     } else {
       const actions = shorts
         ? document.querySelector("ytd-reel-video-renderer[is-active] #actions")
-        : null;
+        : document.querySelector(
+            "ytd-watch-metadata #top-level-buttons-computed, ytd-watch-metadata #actions-inner",
+          );
       const parent = actions ?? document.body;
       if (parent && host.parentElement !== parent) parent.append(host);
       host.toggleAttribute("floating", !actions);
@@ -132,7 +176,7 @@ function mount() {
     }
     return pending;
   }
-  async function open() {
+  async function open(failed = false) {
     const heading = document.createElement("header"),
       name = document.createElement("strong"),
       dismiss = document.createElement("button"),
@@ -150,7 +194,7 @@ function mount() {
     body.setAttribute("role", "status");
     body.textContent = t("loadingFormats");
     if (!menu.matches(":popover-open")) menu.showPopover();
-    button.setAttribute("aria-expanded", "true");
+    expanded(true);
     dismiss.focus({ preventScroll: true });
     position();
     try {
@@ -164,6 +208,13 @@ function mount() {
           close();
         }),
       );
+      if (failed) {
+        const warning = document.createElement("p");
+        warning.className = "error-message";
+        warning.setAttribute("role", "alert");
+        warning.textContent = t("startFailed");
+        body.prepend(warning);
+      }
     } catch {
       const retry = document.createElement("button");
       retry.className = "text-button";
@@ -174,10 +225,27 @@ function mount() {
     }
     position();
   }
-  button.onclick = () => (menu.matches(":popover-open") ? close() : void open());
-  menu.addEventListener("toggle", () =>
-    button.setAttribute("aria-expanded", String(menu.matches(":popover-open"))),
-  );
+  const toggle = () => (menu.matches(":popover-open") ? close() : void open());
+  arrow.onclick = toggle;
+  button.onclick = async () => {
+    if (!settings.quick) return toggle();
+    close();
+    button.disabled = true;
+    const token = generation;
+    try {
+      const movie = await analyze();
+      if (token !== generation || movie.id !== current) return;
+      const key = preferredKey(movie, settings);
+      if (!key) return void open();
+      await begin(movie, key, settings);
+    } catch (error) {
+      if (token === generation && !(error instanceof DOMException && error.name === "AbortError"))
+        void open(true);
+    } finally {
+      button.disabled = false;
+    }
+  };
+  menu.addEventListener("toggle", () => expanded(menu.matches(":popover-open")));
   window.addEventListener("resize", position, { signal: events.signal });
   window.addEventListener("scroll", position, { signal: events.signal, passive: true });
   const listener = (raw: unknown, sender: browser.runtime.MessageSender) => {
@@ -244,13 +312,14 @@ function mount() {
             button.setAttribute("aria-label", title);
             menu.setAttribute("aria-label", title);
             if (menu.matches(":popover-open")) void open();
-            root.render(createElement(ProgressApp));
           }
+          configure();
           sync();
         }
       })
       .catch(console.warn);
   }
+  configure();
   changed();
   browser.storage.sync.onChanged.addListener(changed);
   return cleanup;
