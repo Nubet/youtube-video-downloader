@@ -4,7 +4,7 @@ export const formats = ["mp4", "mkv", "mp3"] as const;
 export const resolutions = ["best", "2160", "1440", "1080", "720", "480", "360"] as const;
 const selection = z.object({
   format: z.enum(formats),
-  quality: z.string(),
+  quality: z.string().regex(/^(best|[1-9]\d{1,4})$/),
   bitrate: z.enum(["128", "256"]),
 });
 export const settings = z.object({

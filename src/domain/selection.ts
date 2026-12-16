@@ -37,7 +37,7 @@ export function remembered(plan: DownloadPlan, settings: ExtensionSettings) {
     quality: height(plan) ? String(height(plan)) : previous.quality,
     bitrate:
       plan.output === "mp3"
-        ? String(plan.bitrate) === "128"
+        ? plan.bitrate === 128
           ? ("128" as const)
           : ("256" as const)
         : previous.bitrate,

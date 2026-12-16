@@ -20,7 +20,7 @@ export function FileSettings({
   const example = destination(
     { id: id.parse("aqz-KE-bpKQ"), title: "Big Buck Bunny", channel: "Blender" },
     format,
-    format === "mp3" ? bitrate + " kbps" : quality === "best" ? "2160p" : quality + "p",
+    format === "mp3" ? `${bitrate} kbps` : quality === "best" ? "2160p" : `${quality}p`,
     { ...settings, dlFolder: path },
   );
   return (

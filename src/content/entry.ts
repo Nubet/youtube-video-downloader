@@ -58,13 +58,13 @@ function mount() {
   function configure() {
     const { format, quality, bitrate } = preference(settings);
     const detail =
-      format === "mp3" ? bitrate + " kb/s" : quality === "best" ? t("best") : quality + "p";
+      format === "mp3" ? `${bitrate} kb/s` : quality === "best" ? t("best") : `${quality}p`;
     const quick = settings.quick;
     arrow.hidden = !quick;
     arrow.title = t("chooseFormat");
     arrow.setAttribute("aria-label", arrow.title);
     button.title = quick
-      ? t("quickTip", format.toUpperCase() + " · " + detail)
+      ? t("quickTip", `${format.toUpperCase()} · ${detail}`)
       : t("downloadVideo");
     button.setAttribute("aria-label", quick ? button.title : title);
     button.setAttribute("aria-haspopup", quick ? "false" : "dialog");
@@ -187,7 +187,7 @@ function mount() {
     dismiss.setAttribute("aria-label", t("close"));
     dismiss.onclick = () => {
       close();
-      button.focus();
+      (arrow.hidden ? button : arrow).focus();
     };
     heading.append(name, dismiss);
     menu.replaceChildren(heading, body);
@@ -221,7 +221,7 @@ function mount() {
       retry.textContent = t("retry");
       retry.onclick = () => void open();
       body.setAttribute("role", "alert");
-      body.replaceChildren(t("formatsFailed"), retry);
+      body.replaceChildren(t("formatsFailed"), " ", retry);
     }
     position();
   }

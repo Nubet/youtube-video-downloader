@@ -37,7 +37,32 @@ export function subscribe(listener: () => void) {
   };
 }
 export const getSnapshot = () => current;
-export async function savePatch(patch: Partial<ExtensionSettings>) {
-  await save(patch);
-  load();
+type SaveStatus = "autosave" | "savingSettings" | "saved" | "saveFailed";
+let status: SaveStatus = "autosave";
+export const getSaveStatus = () => status;
+function report(next: SaveStatus) {
+  status = next;
+  for (const listener of listeners) listener();
+}
+let writes = Promise.resolve();
+let pending = 0;
+let failed = false;
+export function savePatch(patch: Partial<ExtensionSettings>) {
+  if (!pending) failed = false;
+  pending++;
+  report("savingSettings");
+  writes = writes.then(async () => {
+    try {
+      await save(patch);
+    } catch (error) {
+      failed = true;
+      console.warn("Could not save preferences", error);
+    } finally {
+      if (!--pending) {
+        load();
+        report(failed ? "saveFailed" : "saved");
+      }
+    }
+  });
+  return writes;
 }

@@ -1,9 +1,9 @@
 import { useState, useSyncExternalStore } from "react";
-import { defaults, type ExtensionSettings, formats, resolutions } from "../domain/settings";
+import { defaults, formats, resolutions } from "../domain/settings";
 import { t } from "../i18n/messages";
 import { FileSettings } from "./FileSettings";
 import { Select, Toggle } from "./fields";
-import { getSnapshot, load, savePatch, subscribe } from "./store";
+import { getSaveStatus, getSnapshot, load, subscribe, savePatch as update } from "./store";
 
 const pages = ["files", "appearance", "integration", "advanced"] as const;
 type Page = (typeof pages)[number];
@@ -11,18 +11,7 @@ export function Preferences() {
   const s = useSyncExternalStore(subscribe, getSnapshot);
   const [page, navigate] = useState<Page | null>(null);
   const [confirm, reset] = useState(false);
-  const [status, setStatus] = useState<"autosave" | "savingSettings" | "saved" | "saveFailed">(
-    "autosave",
-  );
-  async function update(patch: Partial<ExtensionSettings>) {
-    setStatus("savingSettings");
-    try {
-      await savePatch(patch);
-      setStatus("saved");
-    } catch {
-      setStatus("saveFailed");
-    }
-  }
+  const status = useSyncExternalStore(subscribe, getSaveStatus);
   if (s === undefined)
     return (
       <p role="status" className="empty-state">
@@ -60,7 +49,7 @@ export function Preferences() {
             <Select
               label={t("videoQuality")}
               value={s.quality}
-              options={resolutions.map((q) => [q, q === "best" ? t("best") : q + "p"] as const)}
+              options={resolutions.map((q) => [q, q === "best" ? t("best") : `${q}p`] as const)}
               change={(quality) => update({ quality })}
             />
             <Select

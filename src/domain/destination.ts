@@ -11,12 +11,15 @@ export function destination(
   const channel = movie.channel ? filename(movie.channel, movie.id) : "";
   const title = filename(movie.title, movie.id);
   const suffix = {
-    quality: " [" + filename(quality, movie.id) + "]",
-    id: " [" + movie.id + "]",
+    quality: ` [${filename(quality, movie.id)}]`,
+    id: ` [${movie.id}]`,
     title: "",
     channel: "",
   }[settings.naming];
-  const prefix = settings.naming === "channel" && channel ? channel.slice(0, 48) + " - " : "";
+  const prefix =
+    settings.naming === "channel" && channel
+      ? `${Array.from(channel).slice(0, 48).join("")} - `
+      : "";
   const group = {
     none: "",
     format: output.toUpperCase(),
@@ -24,7 +27,7 @@ export function destination(
     type: output === "mp3" ? "Audio" : "Video",
   }[settings.grouping];
   return {
-    name: prefix + title + suffix + "." + output,
+    name: `${prefix + title + suffix}.${output}`,
     directory: folder([settings.dlFolder, group].filter(Boolean).join("/")),
   };
 }
@@ -36,7 +39,7 @@ export function planDestination(
   return destination(
     movie,
     plan.output,
-    plan.output === "mp3" ? plan.bitrate + " kbps" : plan.video.label,
+    plan.output === "mp3" ? `${plan.bitrate} kbps` : plan.video.label,
     settings,
   );
 }
