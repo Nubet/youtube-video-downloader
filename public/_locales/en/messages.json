@@ -1,0 +1,149 @@
+{
+  "download": {
+    "message": "Download"
+  },
+  "downloadFormat": {
+    "message": "Download $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "MP4"
+      }
+    }
+  },
+  "downloadVideo": {
+    "message": "Download this video"
+  },
+  "format": {
+    "message": "Format"
+  },
+  "quality": {
+    "message": "Quality"
+  },
+  "bitrate": {
+    "message": "Bitrate"
+  },
+  "starting": {
+    "message": "Starting…"
+  },
+  "startFailed": {
+    "message": "Could not start the download. Please try again."
+  },
+  "retry": {
+    "message": "Retry"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "showFile": {
+    "message": "Show file"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "downloads": {
+    "message": "Downloads"
+  },
+  "video": {
+    "message": "YouTube video"
+  },
+  "refreshVideo": {
+    "message": "Refresh video"
+  },
+  "closeDownloads": {
+    "message": "Close downloads"
+  },
+  "closeSettings": {
+    "message": "Close settings"
+  },
+  "loadingVideo": {
+    "message": "Loading video…"
+  },
+  "openVideo": {
+    "message": "Open a YouTube video to choose a format."
+  },
+  "formatsFailed": {
+    "message": "Could not load formats. Refresh the YouTube tab and try again."
+  },
+  "loadingFormats": {
+    "message": "Loading formats…"
+  },
+  "loadingSettings": {
+    "message": "Loading settings…"
+  },
+  "settingsFailed": {
+    "message": "Could not load settings."
+  },
+  "folder": {
+    "message": "Subfolder in Downloads"
+  },
+  "downloadsFolder": {
+    "message": "Downloads"
+  },
+  "askSave": {
+    "message": "Ask where to save files"
+  },
+  "refreshSession": {
+    "message": "Refresh the player session"
+  },
+  "refreshHint": {
+    "message": "Refreshing the session may briefly play or seek the video."
+  },
+  "saveFailed": {
+    "message": "Could not save the change. Please try again."
+  },
+  "savingSettings": {
+    "message": "Saving…"
+  },
+  "autosave": {
+    "message": "Changes are saved automatically."
+  },
+  "downloadSettings": {
+    "message": "Download settings"
+  },
+  "noDownloads": {
+    "message": "No downloads yet"
+  },
+  "preparing": {
+    "message": "Preparing"
+  },
+  "downloading": {
+    "message": "Downloading"
+  },
+  "processing": {
+    "message": "Processing"
+  },
+  "saving": {
+    "message": "Saving"
+  },
+  "completed": {
+    "message": "Saved"
+  },
+  "cancelled": {
+    "message": "Cancelled"
+  },
+  "failed": {
+    "message": "Failed"
+  },
+  "errorQuota": {
+    "message": "Not enough storage. Free up disk space and try again."
+  },
+  "errorSession": {
+    "message": "The player session is unavailable or expired. Play the video, refresh the tab and try again."
+  },
+  "errorDownload": {
+    "message": "Could not download the video. Check your connection and try again."
+  },
+  "errorProcessing": {
+    "message": "Could not process the file. Please try again."
+  },
+  "errorSaving": {
+    "message": "Could not save the complete file. Check disk space and permissions."
+  },
+  "extensionDescription": {
+    "message": "Download YouTube videos and convert audio locally."
+  }
+}

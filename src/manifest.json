@@ -52,5 +52,6 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'"
   },
-  "description": "Download YouTube videos saves them locally."
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "en"
 }

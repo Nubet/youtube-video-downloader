@@ -1,0 +1,149 @@
+{
+  "download": {
+    "message": "Pobierz"
+  },
+  "downloadFormat": {
+    "message": "Pobierz $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "MP4"
+      }
+    }
+  },
+  "downloadVideo": {
+    "message": "Pobierz ten film"
+  },
+  "format": {
+    "message": "Format"
+  },
+  "quality": {
+    "message": "Jakość"
+  },
+  "bitrate": {
+    "message": "Bitrate"
+  },
+  "starting": {
+    "message": "Rozpoczynanie…"
+  },
+  "startFailed": {
+    "message": "Nie udało się rozpocząć pobierania. Spróbuj ponownie."
+  },
+  "retry": {
+    "message": "Ponów"
+  },
+  "close": {
+    "message": "Zamknij"
+  },
+  "cancel": {
+    "message": "Anuluj"
+  },
+  "showFile": {
+    "message": "Pokaż plik"
+  },
+  "settings": {
+    "message": "Ustawienia"
+  },
+  "downloads": {
+    "message": "Pobrania"
+  },
+  "video": {
+    "message": "Film YouTube"
+  },
+  "refreshVideo": {
+    "message": "Odśwież film"
+  },
+  "closeDownloads": {
+    "message": "Zamknij pobrania"
+  },
+  "closeSettings": {
+    "message": "Zamknij ustawienia"
+  },
+  "loadingVideo": {
+    "message": "Wczytywanie filmu…"
+  },
+  "openVideo": {
+    "message": "Otwórz film w YouTube, aby wybrać format."
+  },
+  "formatsFailed": {
+    "message": "Nie udało się pobrać formatów. Odśwież kartę YouTube i spróbuj ponownie."
+  },
+  "loadingFormats": {
+    "message": "Wczytywanie formatów…"
+  },
+  "loadingSettings": {
+    "message": "Wczytywanie ustawień…"
+  },
+  "settingsFailed": {
+    "message": "Nie udało się odczytać ustawień."
+  },
+  "folder": {
+    "message": "Podfolder w Pobranych"
+  },
+  "downloadsFolder": {
+    "message": "Pobrane"
+  },
+  "askSave": {
+    "message": "Pytaj o miejsce zapisu"
+  },
+  "refreshSession": {
+    "message": "Odświeżaj sesję odtwarzacza"
+  },
+  "refreshHint": {
+    "message": "Odświeżanie sesji może na chwilę uruchomić lub przewinąć film."
+  },
+  "saveFailed": {
+    "message": "Nie zapisano zmiany. Spróbuj ponownie."
+  },
+  "savingSettings": {
+    "message": "Zapisywanie…"
+  },
+  "autosave": {
+    "message": "Zmiany zapisują się automatycznie."
+  },
+  "downloadSettings": {
+    "message": "Ustawienia pobierania"
+  },
+  "noDownloads": {
+    "message": "Brak pobrań"
+  },
+  "preparing": {
+    "message": "Przygotowanie"
+  },
+  "downloading": {
+    "message": "Pobieranie"
+  },
+  "processing": {
+    "message": "Przetwarzanie"
+  },
+  "saving": {
+    "message": "Zapisywanie"
+  },
+  "completed": {
+    "message": "Zapisano"
+  },
+  "cancelled": {
+    "message": "Anulowano"
+  },
+  "failed": {
+    "message": "Błąd"
+  },
+  "errorQuota": {
+    "message": "Za mało miejsca. Zwolnij miejsce na dysku i ponów pobieranie."
+  },
+  "errorSession": {
+    "message": "Sesja odtwarzacza jest niedostępna lub wygasła. Włącz film, odśwież kartę i spróbuj ponownie."
+  },
+  "errorDownload": {
+    "message": "Nie udało się pobrać filmu. Sprawdź połączenie i spróbuj ponownie."
+  },
+  "errorProcessing": {
+    "message": "Nie udało się przetworzyć pliku. Spróbuj ponownie."
+  },
+  "errorSaving": {
+    "message": "Nie udało się zapisać całego pliku. Sprawdź miejsce na dysku i uprawnienia."
+  },
+  "extensionDescription": {
+    "message": "Pobieraj filmy z YouTube i konwertuj audio lokalnie."
+  }
+}
