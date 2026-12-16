@@ -39,6 +39,7 @@ body {background:var(--bg);color:var(--text)}
 
 body {
   width: 360px;
+  max-width: 100%;
   margin: 0;
 }
 
@@ -316,6 +317,7 @@ fieldset:disabled,
 
 .preferences {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding-top: 16px;
   font-size: 14px;
@@ -332,7 +334,11 @@ fieldset:disabled,
 }
 
 .preferences .setting-row{min-height:44px;padding:8px 12px;gap:8px}
-.preferences select{width:148px;flex-shrink:0}
+.preferences select{width:148px;max-width:100%;flex:0 1 148px}
+.preferences .setting-row > span:first-child{min-width:0;overflow-wrap:anywhere}
+.preferences .select-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,148px)}
+.preferences .select-field select{width:100%}
+.preferences .stacked input{min-width:0;max-width:100%}
 .preferences small{display:block;font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
 .preferences small.error-message{color:var(--error-text)}
 .preferences input{cursor:text}
