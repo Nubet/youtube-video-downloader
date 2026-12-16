@@ -16,6 +16,7 @@ function mount() {
   const host = document.createElement("div");
   host.id = "youtube-video-downloader-menu";
   host.dataset.extensionRoot = "youtube-video-downloader-menu";
+  host.style.marginInlineStart = "8px";
   const shadow = host.attachShadow({ mode: "closed" });
   const style = document.createElement("style");
   style.textContent = theme + pageStyles;
