@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
+import { localizeDocument, t } from "../i18n/messages";
 import { send } from "../messaging/runtime";
 import { Preferences } from "../options/Preferences";
 import { ProgressApp } from "../progress/ProgressApp";
@@ -9,6 +10,7 @@ import PopupHeader, { type PopupView } from "./PopupHeader";
 import { getSnapshot, reload, subscribe } from "./store";
 
 installTheme();
+localizeDocument();
 
 function PopupApp() {
   const [view, setView] = useState<PopupView>("video");
@@ -47,17 +49,15 @@ function PopupApp() {
         ) : current.status === "error" ? (
           <div className="empty-state">
             <p role="alert" className="error-message">
-              Nie udało się pobrać formatów. Odśwież kartę YouTube i spróbuj ponownie.
+              {t("formatsFailed")}
             </p>
             <button className="text-button" type="button" onClick={() => void reload()}>
-              Ponów
+              {t("retry")}
             </button>
           </div>
         ) : (
           <p className="empty-state" role="status">
-            {current.status === "loading"
-              ? "Wczytywanie filmu…"
-              : "Otwórz film w YouTube, aby wybrać format."}
+            {current.status === "loading" ? t("loadingVideo") : t("openVideo")}
           </p>
         )}
       </div>

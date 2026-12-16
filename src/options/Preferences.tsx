@@ -1,6 +1,7 @@
-﻿import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { ExtensionSettings } from "../domain/downloads";
 import { folder } from "../domain/files";
+import { t } from "../i18n/messages";
 import { getSnapshot, load, savePatch, subscribe } from "./store";
 
 export function Preferences() {
@@ -21,15 +22,15 @@ export function Preferences() {
   if (settings === undefined)
     return (
       <p role="status" className="empty-state">
-        Wczytywanie ustawień…
+        {t("loadingSettings")}
       </p>
     );
   if (!settings)
     return (
       <p role="alert" className="error-message">
-        Nie udało się odczytać ustawień.{" "}
+        {t("settingsFailed")}{" "}
         <button type="button" className="text-button" onClick={load}>
-          Ponów
+          {t("retry")}
         </button>
       </p>
     );
@@ -37,12 +38,12 @@ export function Preferences() {
     <section className="preferences">
       <div className="settings-group">
         <label className="setting-row preferred-language">
-          Podfolder w Pobranych
+          {t("folder")}
           <input
             key={settings.dlFolder}
             type="text"
             defaultValue={settings.dlFolder}
-            placeholder="Pobrane"
+            placeholder={t("downloadsFolder")}
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
             }}
@@ -57,8 +58,8 @@ export function Preferences() {
       <div className="settings-group">
         {(
           [
-            ["askSave", "Pytaj o miejsce zapisu"],
-            ["autop", "Odświeżaj sesję odtwarzacza"],
+            ["askSave", t("askSave")],
+            ["autop", t("refreshSession")],
           ] as const
         ).map(([key, title]) => (
           <label key={key} className="setting-row">
@@ -75,16 +76,14 @@ export function Preferences() {
           </label>
         ))}
       </div>
-      <p className="status-message">
-        Odświeżanie sesji może na chwilę uruchomić lub przewinąć film.
-      </p>
+      <p className="status-message">{t("refreshHint")}</p>
       {error ? (
         <p role="alert" className="error-message preference-error">
-          Nie zapisano zmiany. Spróbuj ponownie.
+          {t("saveFailed")}
         </p>
       ) : (
         <p role="status" className="status-message">
-          {busy ? "Zapisywanie…" : "Zmiany zapisują się automatycznie."}
+          {busy ? t("savingSettings") : t("autosave")}
         </p>
       )}
     </section>

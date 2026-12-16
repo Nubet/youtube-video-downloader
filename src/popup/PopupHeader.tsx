@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 export type PopupView = "video" | "settings" | "queue";
 
 export default function PopupHeader({
@@ -13,7 +14,7 @@ export default function PopupHeader({
 }) {
   const settingsOpen = view === "settings";
   const queueOpen = view === "queue";
-  const titles = { video: "YouTube Video", settings: "Ustawienia", queue: "Pobrania" };
+  const titles = { video: t("video"), settings: t("settings"), queue: t("downloads") };
   return (
     <header className="popup-header">
       <h1 id="popup-title">{titles[view]}</h1>
@@ -22,8 +23,8 @@ export default function PopupHeader({
           <button
             type="button"
             className="icon-button"
-            aria-label="Odśwież film"
-            title="Odśwież film"
+            aria-label={t("refreshVideo")}
+            title={t("refreshVideo")}
             disabled={refreshing}
             onClick={onRefresh}
           >
@@ -46,8 +47,8 @@ export default function PopupHeader({
         <button
           type="button"
           className="icon-button"
-          aria-label={queueOpen ? "Zamknij pobrania" : "Pobrania"}
-          title="Pobrania"
+          aria-label={queueOpen ? t("closeDownloads") : t("downloads")}
+          title={t("downloads")}
           aria-expanded={queueOpen}
           aria-controls="download-queue"
           onClick={() => onViewChange(queueOpen ? "video" : "queue")}
@@ -67,8 +68,8 @@ export default function PopupHeader({
         <button
           type="button"
           className="icon-button"
-          aria-label={settingsOpen ? "Zamknij ustawienia" : "Ustawienia"}
-          title={settingsOpen ? "Zamknij ustawienia" : "Ustawienia"}
+          aria-label={settingsOpen ? t("closeSettings") : t("settings")}
+          title={settingsOpen ? t("closeSettings") : t("settings")}
           aria-expanded={settingsOpen}
           aria-controls="preferences"
           onClick={() => onViewChange(settingsOpen ? "video" : "settings")}

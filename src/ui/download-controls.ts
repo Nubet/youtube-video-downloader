@@ -1,5 +1,6 @@
-﻿import { choices } from "../domain/downloads";
+import { choices } from "../domain/downloads";
 import type { VideoMetadata } from "../domain/video";
+import { t } from "../i18n/messages";
 
 export function downloadControls(movie: VideoMetadata, start: (key: string) => Promise<void>) {
   const options = [...choices(movie)];
@@ -9,10 +10,10 @@ export function downloadControls(movie: VideoMetadata, start: (key: string) => P
   group.className = "settings-group";
   const row = document.createElement("div");
   row.className = "setting-row";
-  row.textContent = "Format";
+  row.textContent = t("format");
   const formats = document.createElement("fieldset");
   formats.className = "format-options";
-  formats.setAttribute("aria-label", "Format");
+  formats.setAttribute("aria-label", t("format"));
   row.append(formats);
   const quality = document.createElement("label");
   quality.className = "setting-row language-field";
@@ -27,7 +28,9 @@ export function downloadControls(movie: VideoMetadata, start: (key: string) => P
   error.hidden = true;
   function update() {
     const option = options.find(([key]) => key === select.value)?.[1];
-    submit.textContent = option ? `Pobierz ${option.plan.output.toUpperCase()}` : "Pobierz";
+    submit.textContent = option
+      ? t("downloadFormat", option.plan.output.toUpperCase())
+      : t("download");
     submit.disabled = !option;
     error.hidden = true;
   }
@@ -45,7 +48,7 @@ export function downloadControls(movie: VideoMetadata, start: (key: string) => P
     label.append(input, name);
     formats.append(label);
     function choose() {
-      caption.textContent = format === "mp3" ? "Bitrate" : "Jakość";
+      caption.textContent = format === "mp3" ? t("bitrate") : t("quality");
       select.replaceChildren(
         ...items.map(
           ([key, item]) => new Option(item.label.replace(format.toUpperCase(), "").trim(), key),
@@ -66,14 +69,13 @@ export function downloadControls(movie: VideoMetadata, start: (key: string) => P
     if (submit.disabled) return;
     formats.disabled = select.disabled = submit.disabled = true;
     const title = submit.textContent;
-    submit.textContent = "Rozpoczynanie…";
+    submit.textContent = t("starting");
     error.hidden = true;
     try {
       await start(select.value);
-    } catch (reason) {
+    } catch {
       error.hidden = false;
-      error.textContent =
-        reason instanceof Error ? reason.message : "Nie udało się rozpocząć pobierania.";
+      error.textContent = t("startFailed");
     } finally {
       formats.disabled = select.disabled = false;
       submit.disabled = false;

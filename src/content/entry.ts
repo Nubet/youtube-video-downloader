@@ -2,13 +2,13 @@ import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { choices } from "../domain/downloads";
 import { type VideoMetadata, videoId } from "../domain/video";
+import { t } from "../i18n/messages";
 import { preferences } from "../infrastructure/browser/settings";
 import { inspect } from "../infrastructure/youtube/player";
 import { decode, send } from "../messaging/runtime";
 import { ProgressApp } from "../progress/ProgressApp";
 import { downloadControls } from "../ui/download-controls";
 import { theme } from "../ui/theme";
-import { labels, tips } from "./labels";
 import { pageStyles } from "./page-styles";
 import { begin } from "./save";
 
@@ -27,9 +27,9 @@ function mount() {
   button.className = "trigger";
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("aria-expanded", "false");
-  const lang = document.documentElement.lang.split("-")[0] || "en";
-  const title = labels[lang] ?? labels.en ?? "Download";
-  button.title = tips[lang] ?? title;
+  const title = t("download");
+  button.title = t("downloadVideo");
+  host.lang = browser.i18n.getUILanguage();
   button.setAttribute("aria-label", title);
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   icon.setAttribute("viewBox", "0 0 24 24");
@@ -134,7 +134,7 @@ function mount() {
     name.textContent = title;
     dismiss.textContent = "×";
     dismiss.className = "icon-button";
-    dismiss.setAttribute("aria-label", "Zamknij");
+    dismiss.setAttribute("aria-label", t("close"));
     dismiss.onclick = () => {
       close();
       button.focus();
@@ -142,7 +142,7 @@ function mount() {
     heading.append(name, dismiss);
     menu.replaceChildren(heading, body);
     body.setAttribute("role", "status");
-    body.textContent = "Wczytywanie formatów…";
+    body.textContent = t("loadingFormats");
     if (!menu.matches(":popover-open")) menu.showPopover();
     button.setAttribute("aria-expanded", "true");
     dismiss.focus({ preventScroll: true });
@@ -161,10 +161,10 @@ function mount() {
     } catch {
       const retry = document.createElement("button");
       retry.className = "text-button";
-      retry.textContent = "Ponów";
+      retry.textContent = t("retry");
       retry.onclick = () => void open();
       body.setAttribute("role", "alert");
-      body.replaceChildren("Nie udało się odczytać formatów. ", retry);
+      body.replaceChildren(t("formatsFailed"), retry);
     }
     position();
   }
