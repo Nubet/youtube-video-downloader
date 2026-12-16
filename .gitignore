@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.extension-js/
+.ruff_cache/
+.idea/
+__pycache__/
+*.pyc
+.cache/
+public/vendor/libav/
