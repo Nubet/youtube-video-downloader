@@ -1,0 +1,172 @@
+﻿name: Release extension
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without the v prefix
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-extension
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and release Firefox extension
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.ref }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.16.0
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Prepare version
+        id: version
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            VERSION="$INPUT_VERSION"
+          else
+            VERSION="${TAG_NAME#v}"
+          fi
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "Invalid version"; exit 1; }
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            if git rev-parse --verify "refs/tags/v$VERSION" >/dev/null 2>&1; then
+              echo "Tag v$VERSION already exists"
+              exit 1
+            fi
+            npm version "$VERSION" --no-git-tag-version --ignore-scripts --allow-same-version
+            VERSION="$VERSION" node --input-type=module -e '
+              import fs from "node:fs";
+              const file = "src/manifest.json";
+              const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+              manifest.version = process.env.VERSION;
+              fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + "\n");
+            '
+          fi
+          VERSION="$VERSION" node --input-type=module -e '
+            import fs from "node:fs";
+            for (const file of ["package.json", "package-lock.json", "src/manifest.json"]) {
+              const data = JSON.parse(fs.readFileSync(file, "utf8"));
+              if (data.version !== process.env.VERSION || (data.packages && data.packages[""].version !== process.env.VERSION))
+                throw Error(file + " version mismatch");
+            }
+          '
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v$VERSION" >> "$GITHUB_ENV"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      # Tests and documentation may be maintained locally and are not release inputs.
+      - name: Typecheck production sources
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const config = JSON.parse(fs.readFileSync("tsconfig.json", "utf8"));
+            config.include = ["src"];
+            fs.writeFileSync("tsconfig.release.json", JSON.stringify(config));
+          '
+          npx tsc -p tsconfig.release.json
+          npx tsc -p tsconfig.worker.json
+          rm tsconfig.release.json
+
+      - name: Build Firefox package
+        run: |
+          npm run prepare:libav
+          npx extension build --browser firefox --zip --zip-filename "youtube-video-downloader-${RELEASE_TAG}.zip"
+
+      - name: Package LibAV corresponding sources
+        run: npm run sources:libav
+
+      - name: Prepare reviewer source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/reviewer"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/reviewer"
+          cp package.json package-lock.json "$RUNNER_TEMP/reviewer/"
+          cp src/manifest.json "$RUNNER_TEMP/reviewer/src/"
+          cp dist/libav-*-sources.zip "$RUNNER_TEMP/reviewer/"
+          printf 'Requires Node.js 24 and npm 11. Run npm ci, then npm run build:firefox. Output is dist/firefox. Bundled LibAV runtime is prepared automatically. The libav sources ZIP contains corresponding sources and compiler instructions.\n' > "$RUNNER_TEMP/reviewer/BUILD.txt"
+          (cd "$RUNNER_TEMP/reviewer" && zip -qr "$GITHUB_WORKSPACE/dist/youtube-video-downloader-${RELEASE_TAG}-source.zip" .)
+
+      - name: Commit version and create tag
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json src/manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: bump version to $VERSION"
+          fi
+          git tag -a "$RELEASE_TAG" -m "Release $RELEASE_TAG"
+          git push --atomic origin HEAD:main "refs/tags/$RELEASE_TAG"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_TAG" dist/*.zip             --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG"             --generate-notes --verify-tag
+
+  firefox-amo:
+    name: Submit Firefox update to AMO
+    needs: release
+    if: vars.FIREFOX_AMO_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.16.0
+
+      - name: Check AMO credentials
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+        run: |
+          test -n "$WEB_EXT_API_KEY" && test -n "$WEB_EXT_API_SECRET" || {
+            echo "Configure FIREFOX_JWT_ISSUER and FIREFOX_JWT_SECRET before enabling AMO submission."
+            exit 1
+          }
+
+      - name: Download release packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          gh release download "$RELEASE_TAG" --pattern "youtube-video-downloader-${RELEASE_TAG}-firefox.zip" --output "$RUNNER_TEMP/firefox.zip"
+          gh release download "$RELEASE_TAG" --pattern "youtube-video-downloader-${RELEASE_TAG}-source.zip" --output "$RUNNER_TEMP/firefox-source.zip"
+          unzip -q "$RUNNER_TEMP/firefox.zip" -d "$RUNNER_TEMP/firefox"
+
+      - name: Submit listed update
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+        run: |
+          npx --yes web-ext@10.10.0 sign --channel listed             --source-dir "$RUNNER_TEMP/firefox"             --upload-source-code "$RUNNER_TEMP/firefox-source.zip"             --approval-timeout 0
