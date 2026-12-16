@@ -51,7 +51,19 @@ function mount() {
   arrow.className = "more";
   arrow.textContent = "▾";
   arrow.setAttribute("aria-haspopup", "dialog");
-  shadow.append(style, button, arrow, menu, panel);
+  shadow.append(style, button, arrow, menu);
+  const overlay = document.createElement("div");
+  overlay.id = "youtube-video-downloader-progress";
+  overlay.attachShadow({ mode: "closed" }).append(style.cloneNode(true), panel);
+  panel.popover = "manual";
+  // A manual popover stays above YouTube's stacking contexts without taking focus.
+  function syncPanel() {
+    const visible = panel.isConnected && panel.childElementCount > 0;
+    if (visible && !panel.matches(":popover-open")) panel.showPopover();
+    if (!visible && panel.matches(":popover-open")) panel.hidePopover();
+  }
+  const panelObserver = new MutationObserver(syncPanel);
+  panelObserver.observe(panel, { childList: true });
   function expanded(value: boolean) {
     (arrow.hidden ? button : arrow).setAttribute("aria-expanded", String(value));
   }
@@ -72,6 +84,8 @@ function mount() {
     expanded(menu.matches(":popover-open"));
     host.toggleAttribute("compact", settings.compact);
     host.toggleAttribute("split", quick);
+    overlay.lang = host.lang;
+    panel.setAttribute("aria-label", t("downloads"));
     root.render(
       settings.showProgress
         ? createElement(ProgressApp, { pageOnly: true, autoHide: settings.autoHide })
@@ -109,6 +123,11 @@ function mount() {
         ? document.documentElement.hasAttribute("dark")
         : settings.theme === "dark",
     );
+    overlay.toggleAttribute("dark", host.hasAttribute("dark"));
+    if (document.body && overlay.parentElement !== document.body) {
+      document.body.append(overlay);
+      syncPanel();
+    }
     host.toggleAttribute("short", location.pathname.startsWith("/shorts/"));
     const id = videoId(location.href);
     if (current !== id) {
@@ -292,7 +311,9 @@ function mount() {
     close();
     browser.runtime.onMessage.removeListener(listener);
     browser.storage.sync.onChanged.removeListener(changed);
+    panelObserver.disconnect();
     root.unmount();
+    overlay.remove();
     host.remove();
   }
   let revision = 0;
