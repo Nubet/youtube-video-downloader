@@ -5,7 +5,7 @@ import { context } from "./page";
 export const commands = {
   page: [z.null(), context],
   playlist: [mediaUrl, z.string()],
-  inspect: [z.null(), metadata],
+  inspect: [z.literal(true).nullable(), metadata],
   start: [request.extend({ movie: metadata }), job],
   status: [z.null(), job.array()],
   cancel: [z.uuid(), z.null()],
