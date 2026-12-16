@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import { folder } from "./files";
 export const formats = ["mp4", "mkv", "mp3"] as const;
 export const resolutions = ["best", "2160", "1440", "1080", "720", "480", "360"] as const;
@@ -16,7 +16,7 @@ export const settings = z.object({
   bitrate: z.enum(["128", "256"]).catch("256"),
   remember: z.boolean().catch(false),
   last: selection.nullable().catch(null),
-  quick: z.boolean().catch(false),
+  quick: z.boolean().catch(true),
   naming: z.enum(["title", "quality", "channel", "id"]).catch("title"),
   grouping: z.enum(["none", "format", "channel", "type"]).catch("none"),
   language: z.enum(["auto", "pl", "en"]).catch("auto"),
