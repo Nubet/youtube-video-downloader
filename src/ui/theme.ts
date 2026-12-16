@@ -321,16 +321,31 @@ fieldset:disabled,
   font-size: 14px;
 }
 
-.preferred-language {
+.stacked {
   align-items: stretch;
   flex-direction: column;
   gap: 8px;
 }
 
-.preferred-language select {
+.stacked select {
   width: 100%;
 }
 
+.preferences .setting-row{min-height:44px;padding:8px 12px;gap:8px}
+.preferences select{width:148px;flex-shrink:0}
+.preferences small{display:block;font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
+.preferences small.error-message{color:var(--error-text)}
+.preferences input{cursor:text}
+.nav-row{width:100%;background:transparent;color:inherit;text-align:left;border-radius:0}
+.nav-row:hover{background:var(--control)}
+.nav-row span{color:var(--muted);font-size:20px}
+.preferences .settings-group{overflow:hidden}
+.nav-row:focus-visible{outline-offset:-3px}
+.subheading{display:flex;align-items:center;gap:20px}
+.subheading h2{margin:0;font-size:14px}
+.reset{display:flex;flex-wrap:wrap;justify-content:space-between}
+.preview{overflow-wrap:anywhere}
+.popup-header{position:sticky;top:0;background:var(--bg);z-index:1}
 .settings-heading {
   margin: 4px 2px 8px;
   color: var(--muted);

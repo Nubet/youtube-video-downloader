@@ -87,10 +87,10 @@
     "message": "Ask where to save files"
   },
   "refreshSession": {
-    "message": "Refresh the player session"
+    "message": "Retry downloads automatically"
   },
   "refreshHint": {
-    "message": "Refreshing the session may briefly play or seek the video."
+    "message": "If YouTube rejects a session, retrying may briefly play or seek the video."
   },
   "saveFailed": {
     "message": "Could not save the change. Please try again."
@@ -154,5 +154,134 @@
   },
   "best": {
     "message": "Best available"
+  },
+  "defaultFormat": {
+    "message": "Default format"
+  },
+  "videoQuality": {
+    "message": "Video quality"
+  },
+  "audioQuality": {
+    "message": "MP3 bitrate"
+  },
+  "qualityHelp": {
+    "message": "Uses the closest lower quality when available."
+  },
+  "remember": {
+    "message": "Remember last choice"
+  },
+  "rememberHelp": {
+    "message": "Saved downloads override your defaults until you turn this off."
+  },
+  "quick": {
+    "message": "Quick download"
+  },
+  "quickHelp": {
+    "message": "Click Download on YouTube to start immediately. Use the arrow to change the format."
+  },
+  "files": {
+    "message": "Files and folders"
+  },
+  "appearance": {
+    "message": "Language and theme"
+  },
+  "integration": {
+    "message": "YouTube controls"
+  },
+  "advanced": {
+    "message": "Advanced"
+  },
+  "reset": {
+    "message": "Restore defaults"
+  },
+  "resetPrompt": {
+    "message": "Reset all preferences and forget the last choice?"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "auto": {
+    "message": "Automatic"
+  },
+  "light": {
+    "message": "Light"
+  },
+  "dark": {
+    "message": "Dark"
+  },
+  "language": {
+    "message": "Language"
+  },
+  "theme": {
+    "message": "Theme"
+  },
+  "placement": {
+    "message": "Button position"
+  },
+  "subscribe": {
+    "message": "Next to Subscribe"
+  },
+  "actions": {
+    "message": "Action bar"
+  },
+  "hidden": {
+    "message": "Hidden"
+  },
+  "shorts": {
+    "message": "Show on Shorts"
+  },
+  "compact": {
+    "message": "Icon only"
+  },
+  "showProgress": {
+    "message": "Show progress on YouTube"
+  },
+  "autoHide": {
+    "message": "Hide completed downloads after 5 seconds"
+  },
+  "progressHelp": {
+    "message": "Errors stay visible. Open Downloads in the popup to see the queue."
+  },
+  "folderHint": {
+    "message": "Leave blank to use the browser’s Downloads folder."
+  },
+  "invalidFolder": {
+    "message": "Enter a relative path, for example YouTube/Music. Remove invalid characters."
+  },
+  "naming": {
+    "message": "File name"
+  },
+  "title": {
+    "message": "Title"
+  },
+  "withQuality": {
+    "message": "Title and quality"
+  },
+  "withChannel": {
+    "message": "Channel and title"
+  },
+  "withId": {
+    "message": "Title and ID"
+  },
+  "grouping": {
+    "message": "Subfolders"
+  },
+  "none": {
+    "message": "None"
+  },
+  "byFormat": {
+    "message": "By format"
+  },
+  "byChannel": {
+    "message": "By channel"
+  },
+  "byType": {
+    "message": "Audio / Video"
+  },
+  "preview": {
+    "message": "Example path"
   }
 }

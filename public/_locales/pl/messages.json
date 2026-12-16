@@ -87,10 +87,10 @@
     "message": "Pytaj o miejsce zapisu"
   },
   "refreshSession": {
-    "message": "Odświeżaj sesję odtwarzacza"
+    "message": "Automatycznie ponawiaj pobieranie"
   },
   "refreshHint": {
-    "message": "Odświeżanie sesji może na chwilę uruchomić lub przewinąć film."
+    "message": "Gdy YouTube odrzuci sesję, ponowienie może na chwilę uruchomić lub przewinąć film."
   },
   "saveFailed": {
     "message": "Nie zapisano zmiany. Spróbuj ponownie."
@@ -154,5 +154,134 @@
   },
   "best": {
     "message": "Najlepsza dostępna"
+  },
+  "defaultFormat": {
+    "message": "Domyślny format"
+  },
+  "videoQuality": {
+    "message": "Jakość wideo"
+  },
+  "audioQuality": {
+    "message": "Jakość MP3"
+  },
+  "qualityHelp": {
+    "message": "Jeśli wybranej jakości brakuje, użyjemy najbliższej niższej."
+  },
+  "remember": {
+    "message": "Zapamiętuj ostatni wybór"
+  },
+  "rememberHelp": {
+    "message": "Wybór z ostatniego zapisanego pliku ma pierwszeństwo przed ustawieniami domyślnymi."
+  },
+  "quick": {
+    "message": "Szybkie pobieranie"
+  },
+  "quickHelp": {
+    "message": "Kliknij Pobierz na YouTube, aby zacząć od razu. Strzałka otwiera wybór formatu."
+  },
+  "files": {
+    "message": "Pliki i foldery"
+  },
+  "appearance": {
+    "message": "Język i motyw"
+  },
+  "integration": {
+    "message": "Integracja z YouTube"
+  },
+  "advanced": {
+    "message": "Zaawansowane"
+  },
+  "reset": {
+    "message": "Przywróć ustawienia domyślne"
+  },
+  "resetPrompt": {
+    "message": "Przywrócić ustawienia domyślne i usunąć ostatni wybór?"
+  },
+  "back": {
+    "message": "Wstecz"
+  },
+  "saved": {
+    "message": "Zapisano"
+  },
+  "auto": {
+    "message": "Automatycznie"
+  },
+  "light": {
+    "message": "Jasny"
+  },
+  "dark": {
+    "message": "Ciemny"
+  },
+  "language": {
+    "message": "Język"
+  },
+  "theme": {
+    "message": "Motyw"
+  },
+  "placement": {
+    "message": "Pozycja przycisku"
+  },
+  "subscribe": {
+    "message": "Obok subskrypcji"
+  },
+  "actions": {
+    "message": "Pasek akcji"
+  },
+  "hidden": {
+    "message": "Ukryty"
+  },
+  "shorts": {
+    "message": "Pokazuj na Shorts"
+  },
+  "compact": {
+    "message": "Tylko ikona"
+  },
+  "showProgress": {
+    "message": "Pokaż postęp na YouTube"
+  },
+  "autoHide": {
+    "message": "Ukryj ukończone po 5 sekundach"
+  },
+  "progressHelp": {
+    "message": "Błędy pozostają widoczne. Kolejkę znajdziesz w sekcji Pobrania w rozszerzeniu."
+  },
+  "folderHint": {
+    "message": "Pozostaw puste, aby użyć folderu pobierania przeglądarki."
+  },
+  "invalidFolder": {
+    "message": "Podaj ścieżkę względną, np. YouTube/Muzyka. Usuń niedozwolone znaki."
+  },
+  "naming": {
+    "message": "Nazwa pliku"
+  },
+  "title": {
+    "message": "Tytuł"
+  },
+  "withQuality": {
+    "message": "Tytuł i jakość"
+  },
+  "withChannel": {
+    "message": "Kanał i tytuł"
+  },
+  "withId": {
+    "message": "Tytuł i ID"
+  },
+  "grouping": {
+    "message": "Podfoldery"
+  },
+  "none": {
+    "message": "Brak"
+  },
+  "byFormat": {
+    "message": "Według formatu"
+  },
+  "byChannel": {
+    "message": "Według kanału"
+  },
+  "byType": {
+    "message": "Audio / Video"
+  },
+  "preview": {
+    "message": "Przykładowa ścieżka"
   }
 }
