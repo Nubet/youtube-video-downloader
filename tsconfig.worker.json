@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "lib": [
+      "WebWorker",
+      "ES2023"
+    ]
+  },
+  "include": [
+    "src/workers","scripts/download.ts"
+  ],
+  "exclude": []
+}

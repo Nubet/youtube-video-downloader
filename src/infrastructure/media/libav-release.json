@@ -1,0 +1,8 @@
+{
+  "version": "6.11.9.0.2",
+  "variant": "downloader",
+  "emsdk": "6.0.5",
+  "emsdkCommit": "dfb9d1a46c3bb8f52e1e6324be23123b9d73c190",
+  "sdkNode": "22.16.0_64bit",
+  "sha256": "62fdbaad35e49be43f3cd864120b9f540ddc8c4599abef2f26e6c4b0a5d37d3f"
+}

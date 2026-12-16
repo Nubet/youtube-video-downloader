@@ -1,0 +1,1 @@
+export default {browser:{firefox:{profile:'./dist/profile-firefox'}}}

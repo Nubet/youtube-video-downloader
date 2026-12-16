@@ -1,0 +1,22 @@
+[
+  "avformat",
+  "avcodec",
+  "avfilter",
+  "swresample",
+  "cli",
+  "format-mp4",
+  "format-webm",
+  "format-mp3",
+  "demuxer-mpegts",
+  "demuxer-aac",
+  "bsf-aac_adtstoasc",
+  "bsf-extract_extradata",
+  "parser-h264",
+  "parser-vp9",
+  "parser-aac",
+  "parser-opus",
+  "decoder-aac",
+  "decoder-libopus",
+  "encoder-libmp3lame",
+  "audio-filters"
+]

@@ -1,0 +1,18 @@
+{
+  "version": "6.11.9.0.2",
+  "variant": "downloader",
+  "emsdk": "6.0.5",
+  "emsdkCommit": "dfb9d1a46c3bb8f52e1e6324be23123b9d73c190",
+  "sdkNode": "22.16.0_64bit",
+  "sha256": "62fdbaad35e49be43f3cd864120b9f540ddc8c4599abef2f26e6c4b0a5d37d3f",
+  "archive": "libav.js-6.11.9.0.2.zip",
+  "url": "https://github.com/Yahweasel/libav.js/releases/download/v6.11.9.0.2/libav.js-6.11.9.0.2.zip",
+  "basename": "libav-6.11.9.0.2-downloader",
+  "configSha256": "3f7040bf2cb6fa3bbb49ceb21ce9189ec358198eb3b9c93decb284c39dcf52e2",
+  "hashes": {
+    "libav-6.11.9.0.2-downloader.mjs": "56c60c7e04ae0bdcd075f6dc73c3bcefaeb507009345f9391d45904e46cf7862",
+    "libav-6.11.9.0.2-downloader.wasm.mjs": "a7f1e0e64e0dc74e0c4e81932243fee91d38e30dd2c48442063acfe2a1f11c86",
+    "libav-6.11.9.0.2-downloader.wasm.wasm": "37e229ae7995297cf3ec3411694f62b36052490ef5ed0ea44b07c66d96c7153e",
+    "LICENSE.txt": "e8cb057332f08cda8a18bd7770e88d37779c58bb62c37e4b5c4696a462b66766"
+  }
+}

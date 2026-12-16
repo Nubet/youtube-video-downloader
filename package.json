@@ -1,0 +1,44 @@
+{
+  "name": "youtube-video-downloader",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:libav": "node tools/libav/cli.mjs prepare",
+    "build:libav": "node tools/libav/cli.mjs build",
+    "sources:libav": "node tools/libav/cli.mjs sources",
+    "predev:firefox": "npm run prepare:libav",
+    "prebuild:firefox": "npm run prepare:libav",
+    "dev:firefox": "extension dev --browser firefox",
+    "build:firefox": "extension build --browser firefox",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
+    "lint": "biome check src tests scripts tools",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build:firefox",
+    "dev": "npm run dev:firefox",
+    "build": "npm run build:firefox",
+    "preview:firefox": "extension preview --browser firefox",
+    "package": "npm run prepare:libav && extension build --browser firefox --zip"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@libav.js/types": "6.11.9",
+    "@types/firefox-webext-browser": "143.0.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "extension": "4.4.6",
+    "fflate": "0.8.4",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "description": "Download YouTube videos and convert audio locally.",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "npm@11.13.0"
+}
