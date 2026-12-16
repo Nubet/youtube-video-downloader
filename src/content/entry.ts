@@ -83,14 +83,23 @@ function mount() {
       host.remove();
       return;
     }
-    const anchor = document.querySelector(
-      location.pathname.startsWith("/shorts/")
-        ? "ytd-reel-video-renderer[is-active] #actions"
-        : "ytd-watch-metadata #actions, #top-level-buttons-computed, ytm-slim-video-action-bar-renderer",
-    );
-    const parent = anchor ?? document.body;
-    if (parent && host.parentElement !== parent) parent.append(host);
-    host.toggleAttribute("floating", !anchor);
+    const shorts = location.pathname.startsWith("/shorts/");
+    const subscribe = shorts
+      ? null
+      : document.querySelector(
+          "ytd-watch-metadata #subscribe-button, ytd-watch-metadata ytd-subscribe-button-renderer, ytm-slim-owner-renderer ytm-subscribe-button-renderer",
+        );
+    if (subscribe?.parentElement) {
+      if (subscribe.nextElementSibling !== host) subscribe.after(host);
+      host.removeAttribute("floating");
+    } else {
+      const actions = shorts
+        ? document.querySelector("ytd-reel-video-renderer[is-active] #actions")
+        : null;
+      const parent = actions ?? document.body;
+      if (parent && host.parentElement !== parent) parent.append(host);
+      host.toggleAttribute("floating", !actions);
+    }
   }
   async function analyze() {
     sync();
