@@ -24,7 +24,9 @@
     "https://i.ytimg.com/*"
   ],
   "background": {
-    "scripts": ["background/entry.ts"],
+    "scripts": [
+      "background/entry.ts"
+    ],
     "type": "module"
   },
   "action": {
@@ -44,8 +46,13 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"],
-      "js": ["content/entry.ts"],
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "content/entry.ts"
+      ],
       "run_at": "document_start"
     }
   ],
