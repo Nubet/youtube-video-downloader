@@ -121,7 +121,11 @@ export function registry(session: (tab: number, id: VideoId) => Session | undefi
                 phase: "failed",
                 error: {
                   stage: job.phase,
-                  code: message.includes("QuotaExceeded") ? "QUOTA" : job.phase.toUpperCase(),
+                  code: message.includes("QuotaExceeded")
+                    ? "QUOTA"
+                    : /SABR|odtwarzanie filmu/.test(message)
+                      ? "SESSION"
+                      : job.phase.toUpperCase(),
                   message,
                 },
               },

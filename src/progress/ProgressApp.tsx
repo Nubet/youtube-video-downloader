@@ -1,17 +1,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { terminal } from "../domain/downloads";
+import { downloadErrorMessage } from "../i18n/download-errors";
+import { t } from "../i18n/messages";
 import { send } from "../messaging/runtime";
 import { getSnapshot, subscribe } from "./store";
 
-const phases = {
-  preparing: "Przygotowanie",
-  downloading: "Pobieranie",
-  processing: "Przetwarzanie",
-  saving: "Zapisywanie",
-  completed: "Zapisano",
-  cancelled: "Anulowano",
-  failed: "Błąd",
-};
 export function ProgressApp({ showEmpty = false } = {}) {
   const [hidden, hide] = useState<string[]>([]);
   const jobs = useSyncExternalStore(subscribe, getSnapshot).filter(
@@ -20,7 +13,7 @@ export function ProgressApp({ showEmpty = false } = {}) {
   if (!jobs.length)
     return showEmpty ? (
       <p className="empty-state" role="status">
-        Brak pobrań
+        {t("noDownloads")}
       </p>
     ) : null;
   return (
@@ -29,22 +22,22 @@ export function ProgressApp({ showEmpty = false } = {}) {
         <article key={job.jobId}>
           <strong>{job.filename}</strong>
           <div className="status-message">
-            {phases[job.phase]} · {job.percent}%
+            {t(job.phase)} · {job.percent}%
           </div>
           <progress aria-label={job.filename} max={100} value={job.percent} />
           {job.error && (
             <p className="error-message" role="alert">
-              {job.error.message}
+              {downloadErrorMessage(job.error)}
             </p>
           )}
           {!terminal(job) && (
             <button className="text-button" type="button" onClick={() => send("cancel", job.jobId)}>
-              Anuluj
+              {t("cancel")}
             </button>
           )}
           {job.phase === "completed" && job.downloadId !== undefined && (
             <button className="text-button" type="button" onClick={() => send("show", job.jobId)}>
-              Pokaż plik
+              {t("showFile")}
             </button>
           )}
           {terminal(job) && (
@@ -53,7 +46,7 @@ export function ProgressApp({ showEmpty = false } = {}) {
               type="button"
               onClick={() => hide((items) => [...items, job.jobId])}
             >
-              Zamknij
+              {t("close")}
             </button>
           )}
         </article>
