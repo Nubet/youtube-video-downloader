@@ -1,8 +1,8 @@
-import type { ExtensionSettings } from "../../domain/downloads";
+import type { ExtensionSettings } from "../../domain/settings";
 export async function saveDownload(
   source: string | Blob,
   name: string,
-  settings: ExtensionSettings,
+  settings: Pick<ExtensionSettings, "askSave" | "dlFolder" | "autop">,
   signal: AbortSignal,
   started: (id: number) => void,
   progress?: (value: number) => void,

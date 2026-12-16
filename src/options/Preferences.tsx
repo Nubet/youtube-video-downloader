@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
-import type { ExtensionSettings } from "../domain/downloads";
 import { folder } from "../domain/files";
+import type { ExtensionSettings } from "../domain/settings";
 import { t } from "../i18n/messages";
 import { getSnapshot, load, savePatch, subscribe } from "./store";
 

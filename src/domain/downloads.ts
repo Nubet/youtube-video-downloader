@@ -71,12 +71,6 @@ export function choices(movie: VideoMetadata) {
       });
   return result;
 }
-export const settings = z.object({
-  dlFolder: z.string().default(""),
-  askSave: z.boolean().default(false),
-  autop: z.boolean().default(false),
-});
-export type ExtensionSettings = z.infer<typeof settings>;
 export const progress = z.object({
   phase: z.enum([
     "preparing",

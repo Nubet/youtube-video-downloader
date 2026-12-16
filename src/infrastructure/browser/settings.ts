@@ -1,11 +1,7 @@
-import { type ExtensionSettings, settings } from "../../domain/downloads";
-import { folder } from "../../domain/files";
+import { defaults, type ExtensionSettings, settings } from "../../domain/settings";
 export async function preferences() {
-  const value = settings.parse(await browser.storage.sync.get(settings.parse({})));
-  return { ...value, dlFolder: folder(value.dlFolder) };
+  return settings.parse(await browser.storage.sync.get(defaults));
 }
-export async function save(value: ExtensionSettings) {
-  const clean = { ...value, dlFolder: folder(value.dlFolder) };
-  await browser.storage.sync.set(clean);
-  return clean;
+export function save(patch: Partial<ExtensionSettings>) {
+  return browser.storage.sync.set(settings.partial().parse(patch));
 }

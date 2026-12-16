@@ -1,5 +1,5 @@
-import type { ExtensionSettings } from "../domain/downloads";
-import { preferences } from "../infrastructure/browser/settings";
+import type { ExtensionSettings } from "../domain/settings";
+import { preferences, save } from "../infrastructure/browser/settings";
 
 let current: ExtensionSettings | null | undefined;
 const listeners = new Set<() => void>();
@@ -32,6 +32,6 @@ export function subscribe(listener: () => void) {
 }
 export const getSnapshot = () => current;
 export async function savePatch(patch: Partial<ExtensionSettings>) {
-  await browser.storage.sync.set(patch);
+  await save(patch);
   load();
 }
