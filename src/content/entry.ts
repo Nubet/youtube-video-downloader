@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { choices } from "../domain/downloads";
 import { defaults } from "../domain/settings";
 import { type VideoMetadata, videoId } from "../domain/video";
-import { t, uiLanguage } from "../i18n/messages";
+import { setLanguage, t, uiLanguage } from "../i18n/messages";
 import { preferences } from "../infrastructure/browser/settings";
 import { inspect } from "../infrastructure/youtube/player";
 import { decode, send } from "../messaging/runtime";
@@ -28,7 +28,7 @@ function mount() {
   button.className = "trigger";
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("aria-expanded", "false");
-  const title = t("download");
+  let title = t("download");
   button.title = t("downloadVideo");
   host.lang = uiLanguage();
   button.setAttribute("aria-label", title);
@@ -70,7 +70,12 @@ function mount() {
     expires = 0;
   const events = new AbortController();
   function sync() {
-    host.toggleAttribute("dark", document.documentElement.hasAttribute("dark"));
+    host.toggleAttribute(
+      "dark",
+      settings.theme === "auto"
+        ? document.documentElement.hasAttribute("dark")
+        : settings.theme === "dark",
+    );
     host.toggleAttribute("short", location.pathname.startsWith("/shorts/"));
     const id = videoId(location.href);
     if (current !== id) {
@@ -228,7 +233,19 @@ function mount() {
     preferences()
       .then((value) => {
         if (token === revision && !events.signal.aborted) {
+          const translated = settings.language !== value.language;
           settings = value;
+          if (translated) {
+            setLanguage(value.language);
+            host.lang = uiLanguage();
+            title = t("download");
+            label.textContent = title;
+            button.title = t("downloadVideo");
+            button.setAttribute("aria-label", title);
+            menu.setAttribute("aria-label", title);
+            if (menu.matches(":popover-open")) void open();
+            root.render(createElement(ProgressApp));
+          }
           sync();
         }
       })

@@ -348,8 +348,9 @@ progress{width:100%;height:8px;accent-color:var(--blue)}
 input[type=text]{width:100%;font:inherit}
 .download-button{width:100%;min-height:40px;font-weight:600}
 
-@media (prefers-color-scheme: dark) { :root { ${darkPalette} } }
-:host([dark]) { color-scheme:dark; ${darkPalette} }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { ${darkPalette} } }
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark],:host([dark]) { color-scheme:dark; ${darkPalette} }
 .preference-error{padding:10px 12px;border-radius:8px;background:var(--error-bg)}`;
 export function installTheme() {
   const style = document.createElement("style");

@@ -1,9 +1,15 @@
 import type { ExtensionSettings } from "../domain/settings";
+import { localizeDocument, setLanguage } from "../i18n/messages";
 import { preferences, save } from "../infrastructure/browser/settings";
 
 let current: ExtensionSettings | null | undefined;
 const listeners = new Set<() => void>();
 function publish(value: typeof current) {
+  if (value) {
+    setLanguage(value.language);
+    localizeDocument();
+    document.documentElement.dataset.theme = value.theme;
+  }
   current = value;
   for (const listener of listeners) listener();
 }
