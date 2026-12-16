@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { choices } from "../domain/downloads";
+import { defaults } from "../domain/settings";
 import { type VideoMetadata, videoId } from "../domain/video";
 import { t, uiLanguage } from "../i18n/messages";
 import { preferences } from "../infrastructure/browser/settings";
@@ -64,7 +65,7 @@ function mount() {
   root.render(createElement(ProgressApp));
   let current = videoId(location.href),
     pending: Promise<VideoMetadata> | undefined,
-    ask = false;
+    settings = defaults;
   let generation = 0,
     expires = 0;
   const events = new AbortController();
@@ -108,10 +109,10 @@ function mount() {
     if (!pending || Date.now() > expires) {
       expires = Date.now() + 300000;
       const token = generation;
-      pending = Promise.all([send("page", null), preferences()])
-        .then(([page, settings]) => {
+      pending = send("page", null)
+        .then((page) => {
           if (token !== generation) throw Error("Zmieniono film");
-          ask = settings.askSave;
+
           return inspect(id, page, (url) => send("playlist", url));
         })
         .then((movie) => {
@@ -152,9 +153,9 @@ function mount() {
       if (!body.isConnected) return;
       body.removeAttribute("role");
       body.replaceChildren(
-        downloadControls(movie, async (key) => {
+        downloadControls(movie, settings, async (key) => {
           if (current !== movie.id) throw Error("Zmieniono film");
-          await begin(movie, key, ask);
+          await begin(movie, key, settings.askSave);
           close();
         }),
       );
@@ -217,18 +218,24 @@ function mount() {
     cancelAnimationFrame(frame);
     close();
     browser.runtime.onMessage.removeListener(listener);
-    browser.storage.onChanged.removeListener(changed);
+    browser.storage.sync.onChanged.removeListener(changed);
     root.unmount();
     host.remove();
   }
-  function changed(_changes: unknown, area: string) {
-    if (area === "sync") {
-      pending = undefined;
-      generation++;
-      close();
-    }
+  let revision = 0;
+  function changed() {
+    const token = ++revision;
+    preferences()
+      .then((value) => {
+        if (token === revision && !events.signal.aborted) {
+          settings = value;
+          sync();
+        }
+      })
+      .catch(console.warn);
   }
-  browser.storage.onChanged.addListener(changed);
+  changed();
+  browser.storage.sync.onChanged.addListener(changed);
   return cleanup;
 }
 export default function main() {

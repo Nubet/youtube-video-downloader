@@ -147,7 +147,7 @@ fieldset:disabled,
   border-bottom: 0;
 }
 
-.language-field select, input[type=text] {
+.select-field select, input[type=text] {
   width: 200px;
   min-width: 0;
   padding: 7px 8px;

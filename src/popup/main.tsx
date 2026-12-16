@@ -1,8 +1,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
+import { defaults } from "../domain/settings";
 import { localizeDocument, t } from "../i18n/messages";
 import { send } from "../messaging/runtime";
 import { Preferences } from "../options/Preferences";
+import * as preferences from "../options/store";
 import { ProgressApp } from "../progress/ProgressApp";
 import { downloadControls } from "../ui/download-controls";
 import { installTheme } from "../ui/theme";
@@ -14,6 +16,7 @@ localizeDocument();
 
 function PopupApp() {
   const [view, setView] = useState<PopupView>("video");
+  const settings = useSyncExternalStore(preferences.subscribe, preferences.getSnapshot) ?? defaults;
   const current = useSyncExternalStore(subscribe, getSnapshot);
   return (
     <div className="popup">
@@ -30,11 +33,19 @@ function PopupApp() {
               {current.movie.title}
             </h2>
             <div
-              key={current.movie.id}
+              key={JSON.stringify([
+                current.movie.id,
+                settings.format,
+                settings.quality,
+                settings.bitrate,
+                settings.remember,
+                settings.last,
+                settings.language,
+              ])}
               ref={(node) => {
                 if (node && !node.childElementCount)
                   node.append(
-                    downloadControls(current.movie, async (choice) => {
+                    downloadControls(current.movie, settings, async (choice) => {
                       await send(
                         "pick",
                         { id: current.movie.id, choice, picker: false },

@@ -1,8 +1,14 @@
 import { choices } from "../domain/downloads";
+import { preference, preferredKey } from "../domain/selection";
+import { type ExtensionSettings, formats as outputs } from "../domain/settings";
 import type { VideoMetadata } from "../domain/video";
 import { t } from "../i18n/messages";
 
-export function downloadControls(movie: VideoMetadata, start: (key: string) => Promise<void>) {
+export function downloadControls(
+  movie: VideoMetadata,
+  settings: ExtensionSettings,
+  start: (key: string) => Promise<void>,
+) {
   const options = [...choices(movie)];
   const form = document.createElement("form");
   form.className = "export-controls";
@@ -16,7 +22,7 @@ export function downloadControls(movie: VideoMetadata, start: (key: string) => P
   formats.setAttribute("aria-label", t("format"));
   row.append(formats);
   const quality = document.createElement("label");
-  quality.className = "setting-row language-field";
+  quality.className = "setting-row select-field";
   const caption = document.createElement("span");
   const select = document.createElement("select");
   quality.append(caption, select);
@@ -35,7 +41,8 @@ export function downloadControls(movie: VideoMetadata, start: (key: string) => P
     error.hidden = true;
   }
   select.onchange = update;
-  for (const format of ["mp4", "mkv", "mp3"]) {
+  const initial = preference(settings).format;
+  for (const format of outputs) {
     const items = options.filter(([, item]) => item.plan.output === format);
     if (!items.length) continue;
     const label = document.createElement("label");
@@ -54,12 +61,12 @@ export function downloadControls(movie: VideoMetadata, start: (key: string) => P
           ([key, item]) => new Option(item.label.replace(format.toUpperCase(), "").trim(), key),
         ),
       );
-      const preferred = items.find(([, item]) => /^720p/.test(item.label));
-      if (preferred) select.value = preferred[0];
+      const preferred = preferredKey(movie, settings, format);
+      if (preferred) select.value = preferred;
       update();
     }
     input.onchange = choose;
-    if (formats.childElementCount === 1) {
+    if (formats.childElementCount === 1 || format === initial) {
       input.checked = true;
       choose();
     }

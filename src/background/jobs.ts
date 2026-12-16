@@ -1,11 +1,12 @@
 import { runDownload } from "../application/run-download";
 import { prepare, transition } from "../application/start-download";
 import type { DownloadJob, DownloadRequest } from "../domain/downloads";
+import { remembered } from "../domain/selection";
 import type { VideoId, VideoMetadata } from "../domain/video";
 import { reserveDestination } from "../infrastructure/browser/early-save";
 import { freshSession } from "../infrastructure/browser/refresh";
 import { saveDownload } from "../infrastructure/browser/save";
-import { preferences } from "../infrastructure/browser/settings";
+import { preferences, save } from "../infrastructure/browser/settings";
 import { execute } from "../infrastructure/browser/worker";
 import { cleanJob } from "../infrastructure/files/storage";
 import type { Session } from "../messaging/worker";
@@ -105,6 +106,8 @@ export function registry(session: (tab: number, id: VideoId) => Session | undefi
               );
           },
         });
+        if (settings.remember && job.phase === "completed" && (await preferences()).remember)
+          await save({ last: remembered(plan, settings) }).catch(console.warn);
       } finally {
         await reservation?.cancel();
       }
